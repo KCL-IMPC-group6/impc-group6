@@ -210,7 +210,7 @@ server <- function(input, output, session) {
     heatmap_data <- filteredData_heat()
     heatmap_data <- aggregate(p_value ~ gene_symbol + parameter_name, heatmap_data, median)
     heatmap_data <- reshape(heatmap_data, idvar = "gene_symbol",
-                            timevar = "parameter_name", direction = "wide")
+                  timevar = "parameter_name", direction = "wide")
     heatmap_data <- heatmap_data[complete.cases(heatmap_data), ]
     
     validate(need(nrow(heatmap_data) >= 2, "no enough data"))
