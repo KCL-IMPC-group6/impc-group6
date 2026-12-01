@@ -1117,10 +1117,10 @@ CREATE TABLE bespoke_gene_reactome_link (
 );
 
 -- Import the CSV files into the existing tables in this order:
--- 1. processed/bespoke/bespoke_go_term.csv
--- 2. processed/bespoke/bespoke_reactome_pathway.csv
--- 3. processed/bespoke/result/bespoke_gene_go_link.csv
--- 4. processed/bespoke/bespoke_gene_reactome_link.csv
+-- 1. data/processed/bespoke_go/bespoke_go_term.csv
+-- 2. data/processed/bespoke_reactome/bespoke_reactome_pathway.csv
+-- 3. data/processed/bespoke_go/result/bespoke_gene_go_link.csv
+-- 4. data/processed/bespoke_reactome/bespoke_gene_reactome_link.csv
 -- Map columns by name. Convert blank GO term fields and evidence_code
 -- to SQL NULL. Import go_annotation_id from the GO link CSV.
 
