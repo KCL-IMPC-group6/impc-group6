@@ -29,9 +29,6 @@ procedure metadata, disease information and bespoke homology data.
 - The database backup is in `database/backups/`.
 - ER diagrams are in `docs/data_relationships/`.
 
-Shiny setup instructions will be added when the app is available
-in this repository.
-
 ## Database overview
 
 The database contains 28 tables: 24 principal tables and four staging
@@ -54,7 +51,7 @@ Arrows point from a foreign-key table to its referenced table.
 ![Integrated database tables grouped by data source and linked by foreign keys](docs/data_relationships/IMPC_database_structure.svg)
 
 [Editable draw.io source](docs/data_relationships/IMPC_database_structure.drawio)
-| [Full ER diagram](docs/data_relationships/IMPC_ER_diagram_final.png)
+[Full ER diagram](docs/data_relationships/IMPC_ER_diagram_final.png)
 
 
 ## GO and Reactome annotations (1 December 2026)
