@@ -15,9 +15,9 @@ library(bslib)
 library(plotly)
 library(pheatmap)
 library(DBI)
-#install.packages("RMariaDB")
 library(RMariaDB)
 
+#to connect to the database so that the r shiny accounts for further expansion
 con <- dbConnect(
   RMariaDB::MariaDB(),
   dbname = "test",
@@ -54,6 +54,14 @@ plot3data <- DBI::dbGetQuery(con, "
 ")
 
 DBI::dbDisconnect(con)
+
+#if for whatever reason the above doesn't work uncomment the below
+
+#plot1data <- read.csv("../../data/processed/clean_group6_data/final_clean_data.csv")
+#plot2data <- read.csv("../../data/processed/clean_group6_data/final_clean_data.csv")
+#plot3data <- read.csv("../../data/processed/clean_group6_data/final_clean_data.csv")
+
+
 #this is definitions for later
 gene_list <- unique(plot1data$gene_symbol)
 parameter_list <- unique(plot2data$parameter_name)
@@ -68,7 +76,11 @@ plot_data <- function(data, Gene_plot_choice, Allele_plot_choice) {
       analysis_id = factor(analysis_id, levels = rev(analysis_id))
     )
   ggplot(filtered_dat_gene, aes(x=p_value, y=analysis_id)) +
-    geom_col(fill = "grey50") + #### that^ there needs to change to input #####
+    geom_col(data = subset(filtered_dat_gene, !is.na(p_value)),
+      fill = "grey50") +
+    geom_text(data = subset(filtered_dat_gene, is.na(p_value)),
+              aes(x = 0.1, label = "NA"),
+              hjust = 0, color = "#222222")
   scale_y_discrete(
     breaks = filtered_dat_gene$analysis_id,
     labels = filtered_dat_gene$parameter_name) +
@@ -76,7 +88,6 @@ plot_data <- function(data, Gene_plot_choice, Allele_plot_choice) {
     ggtitle(paste("Statisical Scores of Phenotype for", Gene_plot_choice, "Knockout", sep=" ", collapse=NULL))+
     geom_vline(aes(xintercept = 0.05), color = "red", linetype = "dashed", linewidth = 1)+
     annotate("text", x=0.08, y=2, label="p=0.05", angle=90, size=5, color="red")+
-    #scale_fill_manual(name = "p_value"> 0.05, values = "red", "grey50") #this is a try at getting the bars that are significant to change color so it is even more obvious
     theme_minimal() +
     theme(axis.text.y = element_text(size = 10, colour = "#222222"))
 }
@@ -195,8 +206,9 @@ server <- function(input, output, session) {
           range = c(0, min(1, max(0.05, filtered_dat_phen$p_value * 1.05,na.rm = TRUE)))
         ),
         yaxis = list(
+          categoryorder = "category decending",
           tickmode = "array",
-          tickvals = unique(filtered_dat_phen$gene_symbol)
+          tickvals = sort(unique(filtered_dat_phen$gene_symbol))
         )
       )
   })
