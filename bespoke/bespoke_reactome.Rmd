@@ -20,9 +20,10 @@ datasets <- c(
 # Keep unique gene IDs for matching against Reactome.
 all_ids <- unique(bespoke_gene$gene_id)
 
-# Read the Ensembl-to-Reactome mapping file.
-reactome <- read.delim(
-  "./data/processed/bespoke_reactome/Ensembl2Reactome.txt",
+# Source: https://download.reactome.org/98/Ensembl2Reactome.txt
+# This large source file is kept locally and is not uploaded to GitHub.
+
+reactome <- read.delim("Ensembl2Reactome.txt",
   header = FALSE,
   sep = "\t",
   quote = "",
