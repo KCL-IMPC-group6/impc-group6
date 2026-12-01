@@ -221,6 +221,7 @@ server <- function(input, output, session) {
   #output plot 3
   output$heatmap <- renderPlot({
     heatmap_data <- filteredData_heat()
+    validate(need(nrow(heatmap_data) > 0, "No data for the selected range and phenotypes"))
     heatmap_data <- aggregate(p_value ~ gene_symbol + parameter_name, heatmap_data, median)
     heatmap_data <- reshape(heatmap_data, idvar = "gene_symbol",
                   timevar = "parameter_name", direction = "wide")
