@@ -34,7 +34,7 @@ in this repository.
 
 ## Database overview
 
-The database contains 24 tables: 20 principal tables and four staging
+The database contains 28 tables: 24 principal tables and four staging
 tables. Three views provide combined query results. Colours identify
 the data sources; grey tables connect records from different sources.
 
@@ -46,7 +46,7 @@ the data sources; grey tables connect records from different sources.
 
 ### Table relationships
 
-The diagram shows the 20 principal tables and all 21 foreign keys.
+The diagram shows the 24 principal tables and all 25 foreign keys.
 Start with `analyses` in the centre, then follow its links to the gene,
 allele, parameter and tissue results before exploring the surrounding data.
 Arrows point from a foreign-key table to its referenced table.
@@ -59,8 +59,8 @@ Arrows point from a foreign-key table to its referenced table.
 
 ## GO annotation extension (1 December 2026)
 
-The database overview above describes the original 24-table snapshot. The GO extension adds two tables and two foreign keys, giving 26 tables, three views and 23 foreign keys. The original data and backup are retained.
+The database overview above describes the original 28-table snapshot. The GO extension adds two tables and two foreign keys, giving 28 tables, three views and 25 foreign keys. The original data and backup are retained.
 
-- Restore the complete original-data-plus-GO database from [the GO-inclusive backup](database/backups/impc_group6_with_go_backup.sql.gz), then run the existing [restore checks](database/integrated/impc_group6_restore_checks.sql).
+- Restore the complete original-data-plus-GO database from [the GO-inclusive backup](database/backups/impc_group6_final_backup.sql.gz), then run the existing [restore checks](database/integrated/impc_group6_restore_checks.sql).
 - Follow the [GO reproduction and restore instructions](bespoke/go/README.md) for source downloads, cleaning, CSV rebuilding and recorded validation results.
 - GO uses Ensembl release 116 (June 2026). This backup excludes Reactome; its later integration should retain its own source version and receive a new complete backup and validation.
