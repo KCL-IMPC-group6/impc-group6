@@ -18,6 +18,7 @@ library(DBI)
 #install.packages("RMariaDB")
 library(RMariaDB)
 
+#to connect to the database so that the r shiny accounts for further expansion
 con <- dbConnect(
   RMariaDB::MariaDB(),
   dbname = "test",
@@ -54,6 +55,15 @@ plot3data <- DBI::dbGetQuery(con, "
 ")
 
 DBI::dbDisconnect(con)
+
+#if for whatever reason the above doesn't work uncomment the below and line 222
+#and then comment lines 68, 69, and 221
+
+#dat_test <- read.csv("../../data/processed/clean_group6_data/final_clean_data.csv")
+#gene_list <- unique(dat_test$gene_symbol)
+#parameter_list <- unique(dat_test$parameter_name) 
+
+
 #this is definitions for later
 gene_list <- unique(plot1data$gene_symbol)
 parameter_list <- unique(plot2data$parameter_name)
@@ -209,6 +219,7 @@ server <- function(input, output, session) {
   filteredData_heat <- reactive({
     req(input$P_group, input$Gene_choice2)
     subset(plot3data, p_value >= input$P_group[1] & p_value <=input$P_group[2] & is.element(parameter_name, input$Gene_choice2))
+    #subset(dat_test, p_value >= input$P_group[1] & p_value <=input$P_group[2] & is.element(parameter_name, input$Gene_choice2))
   })
   #output plot 3
   output$heatmap <- renderPlot({
