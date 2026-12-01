@@ -20,7 +20,8 @@ library(RMariaDB)
 #to connect to the database so that the r shiny accounts for further expansion
 con <- dbConnect(
   RMariaDB::MariaDB(),
-  dbname = "test",
+# Change dbname to match the actual name of the MySQL database.
+  dbname = "impc_group6",
   host = "127.0.0.1",
   port = 3306,
   user = "root",
@@ -80,7 +81,7 @@ plot_data <- function(data, Gene_plot_choice, Allele_plot_choice) {
       fill = "grey50") +
     geom_text(data = subset(filtered_dat_gene, is.na(p_value)),
               aes(x = 0.1, label = "NA"),
-              hjust = 0, color = "#222222")
+              hjust = 0, color = "#222222")+
   scale_y_discrete(
     breaks = filtered_dat_gene$analysis_id,
     labels = filtered_dat_gene$parameter_name) +
