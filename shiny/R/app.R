@@ -155,8 +155,7 @@ server <- function(input, output, session) {
   output$plot1_ui <- renderUI({
     req(input$Gene_choice, input$Allele_choice)
     n <- sum(plot1data$gene_symbol == input$Gene_choice &
-               plot1data$allele_symbol == input$Allele_choice &
-               !is.na(plot1data$p_value), na.rm = TRUE)
+               plot1data$allele_symbol == input$Allele_choice, na.rm = TRUE)
     plotOutput("plot_data", width = "100%",
                height = plot_height(n, 12))
   })
