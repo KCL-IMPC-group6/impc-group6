@@ -46,9 +46,9 @@ the data sources; grey tables connect records from different sources.
 
 ### Table relationships
 
-The diagram shows the 24 principal tables and all 25 foreign keys.
-Start with `analyses` in the centre, then follow its links to the gene,
-allele, parameter and tissue results before exploring the surrounding data.
+The overview diagram shows the core tables and relationships. 
+The full ER diagram includes the GO and Reactome tables and shows the current database structure. 
+Start with `analyses` in the centre, then follow its links to the gene, allele, parameter and tissue results. 
 Arrows point from a foreign-key table to its referenced table.
 
 ![Integrated database tables grouped by data source and linked by foreign keys](docs/data_relationships/IMPC_database_structure.svg)
@@ -57,10 +57,10 @@ Arrows point from a foreign-key table to its referenced table.
 | [Full ER diagram](docs/data_relationships/IMPC_ER_diagram_final.png)
 
 
-## GO annotation extension (1 December 2026)
+## GO and Reactome annotations (1 December 2026)
 
-The database overview above describes the original 28-table snapshot. The GO extension adds two tables and two foreign keys, giving 28 tables, three views and 25 foreign keys. The original data and backup are retained.
+The current database includes two GO tables and two Reactome tables, giving 28 tables, three views and 25 foreign keys. The complete backup contains both annotation datasets.
 
-- Restore the complete original-data-plus-GO database from [the GO-inclusive backup](database/backups/impc_group6_final_backup.sql.gz), then run the existing [restore checks](database/integrated/impc_group6_restore_checks.sql).
-- Follow the [GO reproduction and restore instructions](bespoke/go/README.md) for source downloads, cleaning, CSV rebuilding and recorded validation results.
-- GO uses Ensembl release 116 (June 2026). This backup excludes Reactome; its later integration should retain its own source version and receive a new complete backup and validation.
+- Restore the database from [the complete backup](database/backups/impc_group6_final_backup.sql.gz), then run the [restore checks](database/integrated/impc_group6_restore_checks.sql).
+- See the [GO instructions](bespoke/go/README.md) for GO downloads, cleaning and validation.
+- GO annotations use Ensembl release 116 (June 2026). The Reactome source is documented in `bespoke/bespoke_reactome.Rmd`.
