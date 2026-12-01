@@ -6,7 +6,7 @@ date: "2026-12-01"
 ## 1. Retrieve Reactome Data for Bespoke Genes
 ```{r}
 # Load the genes included in the bespoke dataset.
-bespoke_gene <- read.csv("../../bespoke_gene.csv",
+bespoke_gene <- read.csv("./data/processed/bespoke/bespoke_gene.csv",
   stringsAsFactors = FALSE
 )
 
@@ -22,7 +22,7 @@ all_ids <- unique(bespoke_gene$gene_id)
 
 # Read the Ensembl-to-Reactome mapping file.
 reactome <- read.delim(
-  "../Ensembl2Reactome.txt",
+  "./data/processed/bespoke_reactome/Ensembl2Reactome.txt",
   header = FALSE,
   sep = "\t",
   quote = "",
@@ -56,9 +56,7 @@ for (species_id in 1:3) {
 ## 2. Split and Export Reactome Database Tables
 ```{r}
 # Reload the matched Reactome records for table preparation.
-reactome_sql <- read.csv(
-  file.path(output_dir, "bespoke_gene_reactome.csv"),
-  stringsAsFactors = FALSE
+reactome_sql <- read.csv( "bespoke_gene_reactome.csv",stringsAsFactors = FALSE
 )
 
 # Remove surrounding spaces from pathway names.
@@ -92,7 +90,6 @@ write.csv(
   gene_reactome, "bespoke_gene_reactome_link.csv",
   row.names = FALSE, na = ""
 )
-```
 ```
 
 
