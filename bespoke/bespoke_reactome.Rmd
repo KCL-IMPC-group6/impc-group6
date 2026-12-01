@@ -1,0 +1,98 @@
+---
+title: "bespkoe"
+output: html_document
+date: "2026-12-01"
+---
+## 1. Retrieve Reactome Data for Bespoke Genes
+```{r}
+# Load the genes included in the bespoke dataset.
+bespoke_gene <- read.csv("../../bespoke_gene.csv",
+  stringsAsFactors = FALSE
+)
+
+# The order matches species_id values 1, 2 and 3.
+datasets <- c(
+  "mmusculus_gene_ensembl",     # Mouse: species_id 1
+  "hsapiens_gene_ensembl",      # Human: species_id 2
+  "mleucophaeus_gene_ensembl"   # Drill: species_id 3
+)
+
+# Keep unique gene IDs for matching against Reactome.
+all_ids <- unique(bespoke_gene$gene_id)
+
+# Read the Ensembl-to-Reactome mapping file.
+reactome <- read.delim(
+  "../Ensembl2Reactome.txt",
+  header = FALSE,
+  sep = "\t",
+  quote = "",
+  stringsAsFactors = FALSE
+)
+
+names(reactome) <- c(
+  "gene_id", "pathway_id", "pathway_url",
+  "pathway_name", "evidence_code", "species"
+)
+
+# Retain Reactome records for genes in bespoke_gene.
+reactome_sql <- unique(reactome[
+  reactome$gene_id %in% all_ids,
+])
+
+# Save the matched records before splitting them into SQL tables.
+write.csv(
+  reactome_sql, "bespoke_gene_reactome.csv",
+  row.names = FALSE, na = ""
+)
+
+for (species_id in 1:3) {
+  ids <- unique(bespoke_gene$gene_id[
+    bespoke_gene$species_id == species_id
+  ])
+
+#cat(datasets[species_id],"Reactome:", sum(ids %in% reactome_sql$gene_id), "/", length(ids),"\n")
+}
+```
+## 2. Split and Export Reactome Database Tables
+```{r}
+# Reload the matched Reactome records for table preparation.
+reactome_sql <- read.csv(
+  file.path(output_dir, "bespoke_gene_reactome.csv"),
+  stringsAsFactors = FALSE
+)
+
+# Remove surrounding spaces from pathway names.
+reactome_sql$pathway_name <- trimws(reactome_sql$pathway_name)
+
+# Store each pathway once, with its name and URL.
+pathways <- unique(reactome_sql[
+  , c("pathway_id", "pathway_name", "pathway_url")
+])
+
+# pathway_id must identify one row in the pathway table.
+stopifnot(!anyDuplicated(pathways$pathway_id))
+
+# Keep distinct gene-pathway links and their evidence codes.
+gene_reactome <- unique(reactome_sql[
+  , c("gene_id", "pathway_id", "evidence_code")
+])
+
+# Check for missing values and duplicate link rows.
+stopifnot(
+  !anyNA(gene_reactome),
+  !anyDuplicated(gene_reactome)
+)
+
+# Export the two tables for database import.
+write.csv(
+  pathways, "bespoke_reactome_pathway.csv",
+  row.names = FALSE, na = ""
+)
+write.csv(
+  gene_reactome, "bespoke_gene_reactome_link.csv",
+  row.names = FALSE, na = ""
+)
+```
+```
+
+
