@@ -68,7 +68,11 @@ plot_data <- function(data, Gene_plot_choice, Allele_plot_choice) {
       analysis_id = factor(analysis_id, levels = rev(analysis_id))
     )
   ggplot(filtered_dat_gene, aes(x=p_value, y=analysis_id)) +
-    geom_col(fill = "grey50") + #### that^ there needs to change to input #####
+    geom_col(data = subset(filtered_dat_gene, !is.na(p_value)),
+      fill = "grey50") +
+    geom_text(data = subset(filtered_dat_gene, is.na(p_value)),
+              aes(x = 0.1, label = "NA"),
+              hjust = 0, color = "#222222")
   scale_y_discrete(
     breaks = filtered_dat_gene$analysis_id,
     labels = filtered_dat_gene$parameter_name) +
@@ -195,8 +199,9 @@ server <- function(input, output, session) {
           range = c(0, min(1, max(0.05, filtered_dat_phen$p_value * 1.05,na.rm = TRUE)))
         ),
         yaxis = list(
+          categoryorder = "category decending",
           tickmode = "array",
-          tickvals = unique(filtered_dat_phen$gene_symbol)
+          tickvals = sort(unique(filtered_dat_phen$gene_symbol))
         )
       )
   })
