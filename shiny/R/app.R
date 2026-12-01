@@ -15,7 +15,6 @@ library(bslib)
 library(plotly)
 library(pheatmap)
 library(DBI)
-#install.packages("RMariaDB")
 library(RMariaDB)
 
 #to connect to the database so that the r shiny accounts for further expansion
@@ -56,12 +55,11 @@ plot3data <- DBI::dbGetQuery(con, "
 
 DBI::dbDisconnect(con)
 
-#if for whatever reason the above doesn't work uncomment the below and line 222
-#and then comment lines 68, 69, and 221
+#if for whatever reason the above doesn't work uncomment the below
 
-#dat_test <- read.csv("../../data/processed/clean_group6_data/final_clean_data.csv")
-#gene_list <- unique(dat_test$gene_symbol)
-#parameter_list <- unique(dat_test$parameter_name) 
+#plot1data <- read.csv("../../data/processed/clean_group6_data/final_clean_data.csv")
+#plot2data <- read.csv("../../data/processed/clean_group6_data/final_clean_data.csv")
+#plot3data <- read.csv("../../data/processed/clean_group6_data/final_clean_data.csv")
 
 
 #this is definitions for later
@@ -90,7 +88,6 @@ plot_data <- function(data, Gene_plot_choice, Allele_plot_choice) {
     ggtitle(paste("Statisical Scores of Phenotype for", Gene_plot_choice, "Knockout", sep=" ", collapse=NULL))+
     geom_vline(aes(xintercept = 0.05), color = "red", linetype = "dashed", linewidth = 1)+
     annotate("text", x=0.08, y=2, label="p=0.05", angle=90, size=5, color="red")+
-    #scale_fill_manual(name = "p_value"> 0.05, values = "red", "grey50") #this is a try at getting the bars that are significant to change color so it is even more obvious
     theme_minimal() +
     theme(axis.text.y = element_text(size = 10, colour = "#222222"))
 }
@@ -219,7 +216,6 @@ server <- function(input, output, session) {
   filteredData_heat <- reactive({
     req(input$P_group, input$Gene_choice2)
     subset(plot3data, p_value >= input$P_group[1] & p_value <=input$P_group[2] & is.element(parameter_name, input$Gene_choice2))
-    #subset(dat_test, p_value >= input$P_group[1] & p_value <=input$P_group[2] & is.element(parameter_name, input$Gene_choice2))
   })
   #output plot 3
   output$heatmap <- renderPlot({
