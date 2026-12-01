@@ -1,6 +1,6 @@
 # Integrated IMPC database — Group 6
 
-The database combines cleaned IMPC analyses with parameter groups, procedure metadata, disease associations and bespoke homology data. It contains 24 tables (including four staging tables) and three views.
+The database combines cleaned IMPC analyses with parameter groups, procedure metadata, disease associations, bespoke homology, GO annotations and Reactome pathways. It contains 28 tables (including four staging tables) and three views.
 
 ## Files
 
@@ -8,7 +8,7 @@ The database combines cleaned IMPC analyses with parameter groups, procedure met
 - `impc_group6_collaborator_queries.sql` — phenotype, disease, homology and LacZ queries for a selected allele; `group6_query_genes.csv` lists the five supplied gene symbols.
 - `impc_group6_restore_checks.sql` — checks after restoring or rebuilding.
 - `inputs/` — prepared parameter, procedure and disease CSVs.
-- `../backups/impc_group6_final_backup.sql.gz` — populated backup (25 November 2026).
+- `../backups/impc_group6_final_backup.sql.gz` — populated backup (1 December 2026).
 - `../../docs/data_relationships/IMPC_ER_diagram_final.png` (also PDF) — principal table relationships.
 - `VALIDATION.md` — test results, source details and limitations.
 
@@ -28,7 +28,7 @@ The database combines cleaned IMPC analyses with parameter groups, procedure met
 
 Alternatively, run the workflow section by section in DBeaver on an empty database. If changing the database name, change both occurrences in Section 1. Run each import and INSERT only once.
 
-Paths are relative to the repository root. The three `inputs/` CSVs are included here; the other six must be available in the group repository.
+Paths are relative to the repository root. The three `inputs/` CSVs are included here; the other ten source files must be available in the group repository. There are 13 import points in total.
 
 | Import point | Existing target table | CSV path |
 |---|---|---|
@@ -41,8 +41,12 @@ Paths are relative to the repository root. The three `inputs/` CSVs are included
 | Section 44 (1) | `bespoke_species` | `data/processed/bespoke/bespoke_species.csv` |
 | Section 44 (2) | `bespoke_gene` | `data/processed/bespoke/bespoke_gene.csv` |
 | Section 44 (3) | `bespoke_homology` | `data/processed/bespoke/bespoke_homology.csv` |
+| Section 52 (1) | `bespoke_go_term` | `data/processed/bespoke_go/bespoke_go_term.csv` |
+| Section 52 (2) | `bespoke_reactome_pathway` | `data/processed/bespoke_reactome/bespoke_reactome_pathway.csv` |
+| Section 52 (3) | `bespoke_gene_go_link` | `data/processed/bespoke_go/bespoke_gene_go_link.csv.gz` (decompress before CSV import) |
+| Section 52 (4) | `bespoke_gene_reactome_link` | `data/processed/bespoke_reactome/bespoke_gene_reactome_link.csv` |
 
-Use UTF-8, comma delimiters, double-quote text quoting and the first row as headers. Map columns by name. Set the null-value marker to `NA` for `final_clean_data.csv` so missing values (including numeric p-values) become SQL `NULL`. Preserve empty strings and whitespace in the other imports. Do not import `parameter_table.csv`; the parameters are already created from the cleaned data.
+Use UTF-8, comma delimiters, double-quote text quoting and the first row as headers. Map columns by name. Set the null-value marker to `NA` for `final_clean_data.csv` so missing values (including numeric p-values) become SQL `NULL`. For the GO imports, map blank term metadata to SQL `NULL`; Section 52 converts blank GO evidence codes to SQL `NULL` after import. Preserve empty strings and whitespace in the earlier non-GO imports. Do not import `parameter_table.csv`; the parameters are already created from the cleaned data.
 
 Run the restore checks after rebuilding. Procedure IDs are generated automatically and may differ between builds; use procedure names or the existing relationships rather than hard-coded IDs.
 
