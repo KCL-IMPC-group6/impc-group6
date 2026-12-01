@@ -1072,8 +1072,75 @@ LEFT JOIN parameter_groups AS pg
 ORDER BY g.gene_symbol
 LIMIT 20;
 
+-- SECTION 52: Add GO and Reactome annotations to bespoke genes
+-- GO terms and Reactome pathways are stored once
+-- link tables retain multiple annotations or evidence codes for the same gene.
+-- These annotations are optional: genes without matches remain in bespoke_gene.
+-- The GO link CSV records Ensembl_Jun2026, while the original homology
+-- data came from the September 2025 Ensembl archive.
 
--- SECTION 52: Connect parameters to their metadata
+CREATE TABLE bespoke_go_term (
+    go_id VARCHAR(10) PRIMARY KEY,
+    go_name VARCHAR(255) NULL,
+    go_definition TEXT NULL,
+    go_domain VARCHAR(32) NULL
+);
+
+CREATE TABLE bespoke_reactome_pathway (
+    pathway_id VARCHAR(20) PRIMARY KEY,
+    pathway_name VARCHAR(255) NOT NULL,
+    pathway_url VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE bespoke_gene_go_link (
+    go_annotation_id BIGINT PRIMARY KEY,
+    gene_id VARCHAR(32) NOT NULL,
+    transcript_id VARCHAR(32) NOT NULL,
+    go_id VARCHAR(10) NOT NULL,
+    evidence_code VARCHAR(16) NULL,
+    source_release VARCHAR(32) NOT NULL,
+    INDEX (gene_id),
+    INDEX (go_id),
+    FOREIGN KEY (gene_id) REFERENCES bespoke_gene(gene_id),
+    FOREIGN KEY (go_id) REFERENCES bespoke_go_term(go_id)
+);
+
+CREATE TABLE bespoke_gene_reactome_link (
+    gene_id VARCHAR(32) NOT NULL,
+    pathway_id VARCHAR(20) NOT NULL,
+    evidence_code VARCHAR(16) NOT NULL,
+    PRIMARY KEY (gene_id, pathway_id, evidence_code),
+    FOREIGN KEY (gene_id)
+        REFERENCES bespoke_gene(gene_id),
+    FOREIGN KEY (pathway_id)
+        REFERENCES bespoke_reactome_pathway(pathway_id)
+);
+
+-- Import the CSV files into the existing tables in this order:
+-- 1. processed/bespoke/bespoke_go_term.csv
+-- 2. processed/bespoke/bespoke_reactome_pathway.csv
+-- 3. processed/bespoke/result/bespoke_gene_go_link.csv
+-- 4. processed/bespoke/bespoke_gene_reactome_link.csv
+-- Map columns by name. Convert blank GO term fields and evidence_code
+-- to SQL NULL. Import go_annotation_id from the GO link CSV.
+
+-- Check the imported records before proceeding to Section 53.
+SELECT COUNT(*) AS total_go_terms FROM bespoke_go_term;
+SELECT COUNT(*) AS total_reactome_pathways FROM bespoke_reactome_pathway;
+SELECT COUNT(*) AS total_go_links FROM bespoke_gene_go_link;
+SELECT COUNT(*) AS total_reactome_links FROM bespoke_gene_reactome_link;
+
+-- Convert missing GO evidence codes from empty strings to SQL NULL.
+UPDATE bespoke_gene_go_link
+SET evidence_code = NULL
+WHERE evidence_code = '';
+
+-- Confirm that all 13 missing values are retained as NULL.
+SELECT COUNT(*) AS missing_go_evidence
+FROM bespoke_gene_go_link
+WHERE evidence_code IS NULL;
+
+-- SECTION 53: Connect parameters to their metadata
 
 -- Link only matching stable IDs. 
 -- This allows multiple metadata records for the same parameter and keeps unmatched parameters in the main table.
@@ -1111,7 +1178,7 @@ SELECT
 FROM parameter_metadata_links;
 
 
--- SECTION 53: Connect mouse genes to human disease genes
+-- SECTION 54: Connect mouse genes to human disease genes
 
 -- Use the supplied MGI accession ID to connect the disease and IMPC datasets.
 
@@ -1146,7 +1213,7 @@ SELECT COUNT(*) AS total_links
 FROM mouse_human_gene_links;
 
 
--- SECTION 54: Connect MGI genes to Ensembl genes
+-- SECTION 55: Connect MGI genes to Ensembl genes
 
 -- Store the symbol-based matches separately and keep their provisional status.
 
@@ -1181,7 +1248,7 @@ SELECT COUNT(*) AS total_links
 FROM mouse_ensembl_links;
 
 
--- SECTION 55: Update the integrated homology view
+-- SECTION 56: Update the integrated homology view
 
 -- Use the stored mapping table for the final homology view.
 
@@ -1213,7 +1280,7 @@ SELECT
 FROM v_gene_homology;
 
 
--- SECTION 56: Query mouse genes and human diseases
+-- SECTION 57: Query mouse genes and human diseases
 
 SELECT
     g.gene_symbol AS mouse_gene,
@@ -1243,7 +1310,7 @@ JOIN human_gene_diseases AS hd
     ON l.hgnc_id = hd.hgnc_id;
 
 
--- SECTION 57: Query mouse gene homology
+-- SECTION 58: Query mouse gene homology
 
 -- View 20 homology relationships
 
@@ -1274,7 +1341,7 @@ SELECT
 FROM v_gene_homology;
 
 
--- SECTION 58: Final data integrity checks
+-- SECTION 59: Final data integrity checks
 
 -- 1. Check that alleles belong to the correct genes
 
@@ -1305,7 +1372,7 @@ FROM (
 ) AS checks;
 
 
--- SECTION 59: Validate p-values and parameter groups
+-- SECTION 60: Validate p-values and parameter groups
 
 -- 1. Check for invalid p-values
 
@@ -1333,7 +1400,7 @@ GROUP BY parameter_stable_id, group_id
 HAVING COUNT(*) > 1;
 
 
--- SECTION 60: Check parameter-group coverage
+-- SECTION 61: Check parameter-group coverage
 
 -- Count parameters in each group
 
@@ -1358,7 +1425,7 @@ FROM parameters AS p
 LEFT JOIN parameter_group_membership AS pgm
     ON p.parameter_stable_id = pgm.parameter_stable_id;
 
--- SECTION 61: Review parameter classifications
+-- SECTION 62: Review parameter classifications
 
 -- Check which parameters are assigned to Images
 
