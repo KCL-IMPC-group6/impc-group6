@@ -1,0 +1,4 @@
+species_id,input_genes,returned_genes,genes_with_go,returned_without_go,not_returned,species
+1,20895,20893,20184,709,2,Mouse
+2,19268,19268,18207,1061,0,Human
+3,18938,18938,17913,1025,0,Drill

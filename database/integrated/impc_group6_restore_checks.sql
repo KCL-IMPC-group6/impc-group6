@@ -169,3 +169,42 @@ UNION ALL
 SELECT 'parameter_metadata_links:impcParameterOrigId' AS relationship, COUNT(*) AS orphan_rows FROM `parameter_metadata_links` AS c LEFT JOIN `parameter_metadata` AS p ON c.`impcParameterOrigId` = p.`impcParameterOrigId` WHERE c.`impcParameterOrigId` IS NOT NULL AND p.`impcParameterOrigId` IS NULL
 UNION ALL
 SELECT 'parameter_metadata_links:parameter_stable_id' AS relationship, COUNT(*) AS orphan_rows FROM `parameter_metadata_links` AS c LEFT JOIN `parameters` AS p ON c.`parameter_stable_id` = p.`parameter_stable_id` WHERE c.`parameter_stable_id` IS NOT NULL AND p.`parameter_stable_id` IS NULL;
+
+
+
+-- GO extension checks: Ensembl release 116 (June 2026).
+-- With GO installed: 26 base tables, 3 views and 23 foreign keys in total.
+-- The original 24-table backup remains supported: skip only the optional GO checks.
+SET @go_table_count = (
+    SELECT COUNT(*) FROM information_schema.TABLES
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'
+      AND TABLE_NAME IN ('bespoke_go_term', 'bespoke_gene_go_link')
+);
+SET @go_validation_sql = CASE @go_table_count
+    WHEN 0 THEN 'SELECT ''GO extension not installed'' AS item, 2 AS expected, 0 AS actual, ''SKIP'' AS status'
+    WHEN 2 THEN 'WITH checks AS (
+SELECT ''GO terms'' AS item, 19455 AS expected, (SELECT COUNT(*) FROM bespoke_go_term) AS actual
+UNION ALL
+SELECT ''GO annotations'' AS item, 3274328 AS expected, (SELECT COUNT(*) FROM bespoke_gene_go_link) AS actual
+UNION ALL
+SELECT ''Genes with GO'' AS item, 56304 AS expected, (SELECT COUNT(DISTINCT gene_id) FROM bespoke_gene_go_link) AS actual
+UNION ALL
+SELECT ''Orphan gene references'' AS item, 0 AS expected, (SELECT COUNT(*) FROM bespoke_gene_go_link a LEFT JOIN bespoke_gene g ON a.gene_id=g.gene_id WHERE g.gene_id IS NULL) AS actual
+UNION ALL
+SELECT ''Orphan GO references'' AS item, 0 AS expected, (SELECT COUNT(*) FROM bespoke_gene_go_link a LEFT JOIN bespoke_go_term t ON a.go_id=t.go_id WHERE t.go_id IS NULL) AS actual
+UNION ALL
+SELECT ''Terms missing metadata'' AS item, 3014 AS expected, (SELECT COUNT(*) FROM bespoke_go_term WHERE COALESCE(go_name,'''')='''' OR COALESCE(go_definition,'''')='''' OR COALESCE(go_domain,'''')='''') AS actual
+UNION ALL
+SELECT ''Annotations missing evidence'' AS item, 13 AS expected, (SELECT COUNT(*) FROM bespoke_gene_go_link WHERE COALESCE(evidence_code,'''')='''') AS actual
+UNION ALL
+SELECT ''Annotations missing transcript'' AS item, 0 AS expected, (SELECT COUNT(*) FROM bespoke_gene_go_link WHERE COALESCE(transcript_id,'''')='''') AS actual
+UNION ALL
+SELECT ''Unexpected source release'' AS item, 0 AS expected, (SELECT COUNT(*) FROM bespoke_gene_go_link WHERE source_release <> ''Ensembl_Jun2026'') AS actual
+)
+SELECT item, expected, actual, CASE WHEN expected=actual THEN ''PASS'' ELSE ''FAIL'' END AS status
+FROM checks;'
+    ELSE 'SELECT ''GO extension tables'' AS item, 2 AS expected, 1 AS actual, ''FAIL'' AS status'
+END;
+PREPARE go_validation_stmt FROM @go_validation_sql;
+EXECUTE go_validation_stmt;
+DEALLOCATE PREPARE go_validation_stmt;

@@ -1,0 +1,5 @@
+Endpoint: https://jun2026.archive.ensembl.org/biomart/martservice
+Started: 2026-12-01 14:22:53.706464
+Input: data/processed/bespoke/bespoke_gene.csv
+Input MD5: 2de0a06c3a224f3a4b888011d0a4a2fd
+Attributes: ensembl_gene_id,ensembl_transcript_id,external_gene_name,go_id,name_1006,definition_1006,namespace_1003,go_linkage_type

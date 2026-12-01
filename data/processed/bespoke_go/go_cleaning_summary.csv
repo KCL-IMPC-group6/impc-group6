@@ -1,0 +1,8 @@
+metric,value
+raw_rows,3620535
+empty_go_rows,346207
+unique_go_terms,19455
+unique_annotation_records,3274328
+duplicates_removed,0
+annotations_missing_evidence,13
+annotations_missing_transcript,0

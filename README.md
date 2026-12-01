@@ -55,3 +55,12 @@ Arrows point from a foreign-key table to its referenced table.
 
 [Editable draw.io source](docs/data_relationships/IMPC_database_structure.drawio)
 | [Full ER diagram](docs/data_relationships/IMPC_ER_diagram_final.png)
+
+
+## GO annotation extension (1 December 2026)
+
+The database overview above describes the original 24-table snapshot. The GO extension adds two tables and two foreign keys, giving 26 tables, three views and 23 foreign keys. The original data and backup are retained.
+
+- Restore the complete original-data-plus-GO database from [the GO-inclusive backup](database/backups/impc_group6_with_go_backup.sql.gz), then run the existing [restore checks](database/integrated/impc_group6_restore_checks.sql).
+- Follow the [GO reproduction and restore instructions](bespoke/go/README.md) for source downloads, cleaning, CSV rebuilding and recorded validation results.
+- GO uses Ensembl release 116 (June 2026). This backup excludes Reactome; its later integration should retain its own source version and receive a new complete backup and validation.
