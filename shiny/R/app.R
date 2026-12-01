@@ -207,7 +207,7 @@ server <- function(input, output, session) {
           range = c(0, min(1, max(0.05, filtered_dat_phen$p_value * 1.05,na.rm = TRUE)))
         ),
         yaxis = list(
-          categoryorder = "category decending",
+          categoryorder = "category descending",
           tickmode = "array",
           tickvals = sort(unique(filtered_dat_phen$gene_symbol))
         )
