@@ -1076,8 +1076,7 @@ LIMIT 20;
 -- GO terms and Reactome pathways are stored once
 -- link tables retain multiple annotations or evidence codes for the same gene.
 -- These annotations are optional: genes without matches remain in bespoke_gene.
--- The GO link CSV records Ensembl_Jun2026, while the original homology
--- data came from the September 2025 Ensembl archive.
+-- The GO link CSV records Ensembl_Jun2026, while the original homology data came from the September 2025 Ensembl archive.
 
 CREATE TABLE bespoke_go_term (
     go_id VARCHAR(10) PRIMARY KEY,
@@ -1122,8 +1121,10 @@ CREATE TABLE bespoke_gene_reactome_link (
 -- 3. data/processed/bespoke_go/bespoke_gene_go_link.csv
 --    Decompress bespoke_gene_go_link.csv.gz before importing.
 -- 4. data/processed/bespoke_reactome/bespoke_gene_reactome_link.csv
--- Map columns by name. Convert blank GO term fields and evidence_code
--- to SQL NULL. Import go_annotation_id from the GO link CSV.
+-- Map columns by name and import go_annotation_id from the GO link CSV.
+-- Convert blank GO term metadata to SQL NULL during import.
+-- Preserve blank GO evidence codes for the UPDATE below.
+-- Continue only after all four imports are complete.
 
 -- Check the imported records before proceeding to Section 53.
 SELECT COUNT(*) AS total_go_terms FROM bespoke_go_term;
