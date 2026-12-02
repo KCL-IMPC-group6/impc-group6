@@ -23,6 +23,9 @@ Rscript bespoke/go/02_clean_go.R
 ```
 
 - Input: `data/processed/bespoke/bespoke_gene.csv` (59,101 genes across Mouse, Human and Drill).
+
+The supplied homology data were retrieved using BioMart from the September 2025 Ensembl archive (https://sep2025.archive.ensembl.org/index.html). For the optional GO annotation extension, we used the June 2026 Ensembl archive to obtain more recent annotations for the existing Ensembl gene IDs. The homology and GO data therefore come from different Ensembl snapshots.
+
 - Source: Ensembl release 116, June 2026 archive, `https://jun2026.archive.ensembl.org/biomart/martservice`.
 - Cache: `data/raw/bespoke_go/batches/`; queries and input IDs: `data/raw/bespoke_go/queries/`.
 - The existing `/data/raw/` ignore rule excludes the download cache from Git. A fresh clone downloads it using script 01; valid cached batches are reused.
